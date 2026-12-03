@@ -1,11 +1,21 @@
 import type { WorkspaceRole } from "@/db/schema";
-import { ForbiddenError } from "./error";
+import { ForbiddenError } from "@/server/error";
 
 export type Permission =
   | "members:invite"
   | "members:remove"
   | "members:update_role"
-  | "workspace:update";
+  | "workspace:update"
+  | "feedback:create"
+  | "feedback:vote"
+  | "feedback:comment"
+  | "feedback:moderate";
+
+const feedbackBasics: readonly Permission[] = [
+  "feedback:create",
+  "feedback:vote",
+  "feedback:comment",
+];
 
 const rolePermissions: Record<WorkspaceRole, readonly Permission[]> = {
   owner: [
@@ -13,9 +23,17 @@ const rolePermissions: Record<WorkspaceRole, readonly Permission[]> = {
     "members:remove",
     "members:update_role",
     "workspace:update",
+    ...feedbackBasics,
+    "feedback:moderate",
   ],
-  admin: ["members:invite", "members:remove", "workspace:update"],
-  member: [],
+  admin: [
+    "members:invite",
+    "members:remove",
+    "workspace:update",
+    ...feedbackBasics,
+    "feedback:moderate",
+  ],
+  member: [...feedbackBasics],
 };
 
 export function can(role: WorkspaceRole, permission: Permission) {
@@ -41,4 +59,9 @@ export function canRemoveMember(actor: WorkspaceRole, target: WorkspaceRole) {
   if (actor === "owner") return true;
   if (actor === "admin") return target === "member";
   return false;
+}
+
+// Mengubah/menghapus konten (post, komentar): penulisnya sendiri, atau moderator.
+export function canModifyContent(role: WorkspaceRole, isAuthor: boolean) {
+  return isAuthor || can(role, "feedback:moderate");
 }
