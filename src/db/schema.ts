@@ -32,6 +32,16 @@ export const workspaces = pgTable("workspaces", {
   slug: text("slug").notNull().unique(),
   // Halaman publik (roadmap + changelog). Default PRIVAT.
   isPublic: boolean("is_public").notNull().default(false),
+  // Widget embed. Default MATI.
+  widgetEnabled: boolean("widget_enabled").notNull().default(false),
+  // Public key bukan rahasia (terlihat di source situs pelanggan), dan hanya
+  // memberi kemampuan mengirim feedback. Bisa di-rotate.
+  widgetPublicKey: text("widget_public_key").unique(),
+  // Daftar origin yang boleh meng-embed widget dan memanggil API-nya.
+  widgetAllowedOrigins: text("widget_allowed_origins")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -94,6 +104,9 @@ export const invitations = pgTable(
 
 export const feedbackStatus = pgEnum("feedback_status", feedbackStatuses);
 
+// Dari mana post berasal: aplikasi (anggota login) atau widget (pengunjung anonim)
+export const feedbackSource = pgEnum("feedback_source", ["app", "widget"]);
+
 export const feedbackPosts = pgTable(
   "feedback_posts",
   {
@@ -107,6 +120,11 @@ export const feedbackPosts = pgTable(
     title: text("title").notNull(),
     body: text("body").notNull().default(""),
     status: feedbackStatus("status").notNull().default("open"),
+    source: feedbackSource("source").notNull().default("app"),
+    // Hanya terisi untuk post dari widget. Email adalah data pribadi:
+    // tidak pernah tampil publik, dan disimpan untuk notifikasi di Fase 7.
+    submitterName: text("submitter_name"),
+    submitterEmail: text("submitter_email"),
     // Moderator bisa menyembunyikan post dari roadmap publik
     hiddenFromRoadmap: boolean("hidden_from_roadmap").notNull().default(false),
     // Denormalisasi: dipakai untuk sorting cepat. Selalu diubah dalam transaksi
@@ -203,4 +221,18 @@ export const changelogEntries = pgTable(
       t.publishedAt
     ),
   ]
+);
+
+// ---------- Rate limiting ----------
+// Fixed-window counter di Postgres. Satu baris per (key, jendela waktu).
+// Key berisi hash, bukan IP asli.
+
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.windowStart] })]
 );

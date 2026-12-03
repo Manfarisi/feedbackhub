@@ -47,8 +47,8 @@ async function findPost(ctx: WorkspaceContext, postId: string) {
     .where(
       and(
         eq(feedbackPosts.id, postId),
-        eq(feedbackPosts.workspaceId, ctx.workspaceId)
-      )
+        eq(feedbackPosts.workspaceId, ctx.workspaceId),
+      ),
     )
     .limit(1);
 
@@ -65,7 +65,7 @@ export async function listPosts(
     sort?: PostSort;
     limit?: number;
     offset?: number;
-  } = {}
+  } = {},
 ) {
   const limit = Math.min(Math.max(opts.limit ?? 20, 1), 50);
   const offset = Math.max(opts.offset ?? 0, 0);
@@ -85,7 +85,9 @@ export async function listPosts(
       status: feedbackPosts.status,
       voteCount: feedbackPosts.voteCount,
       createdAt: feedbackPosts.createdAt,
-      authorName: user.name,
+      authorName: sql<
+        string | null
+      >`coalesce(${user.name}, ${feedbackPosts.submitterName})`,
       commentCount: sql<number>`(select count(*)::int from ${feedbackComments} where ${feedbackComments.postId} = ${feedbackPosts.id})`,
       hasVoted: sql<boolean>`exists (select 1 from ${feedbackVotes} where ${feedbackVotes.postId} = ${feedbackPosts.id} and ${feedbackVotes.userId} = ${ctx.userId})`,
     })
@@ -108,7 +110,9 @@ export async function getPost(ctx: WorkspaceContext, postId: string) {
       status: feedbackPosts.status,
       voteCount: feedbackPosts.voteCount,
       authorId: feedbackPosts.authorId,
-      authorName: user.name,
+      authorName: sql<
+        string | null
+      >`coalesce(${user.name}, ${feedbackPosts.submitterName})`,
       createdAt: feedbackPosts.createdAt,
       updatedAt: feedbackPosts.updatedAt,
       commentCount: sql<number>`(select count(*)::int from ${feedbackComments} where ${feedbackComments.postId} = ${feedbackPosts.id})`,
@@ -119,8 +123,8 @@ export async function getPost(ctx: WorkspaceContext, postId: string) {
     .where(
       and(
         eq(feedbackPosts.id, postId),
-        eq(feedbackPosts.workspaceId, ctx.workspaceId)
-      )
+        eq(feedbackPosts.workspaceId, ctx.workspaceId),
+      ),
     )
     .limit(1);
 
@@ -130,7 +134,7 @@ export async function getPost(ctx: WorkspaceContext, postId: string) {
 
 export async function createPost(
   ctx: WorkspaceContext,
-  input: { title: string; body?: string }
+  input: { title: string; body?: string },
 ) {
   assertCan(ctx.role, "feedback:create");
   const data = parseInput(postInputSchema, input);
@@ -161,7 +165,7 @@ export async function createPost(
 export async function updatePost(
   ctx: WorkspaceContext,
   postId: string,
-  input: { title: string; body?: string }
+  input: { title: string; body?: string },
 ) {
   const post = await findPost(ctx, postId);
 
@@ -177,15 +181,15 @@ export async function updatePost(
     .where(
       and(
         eq(feedbackPosts.id, post.id),
-        eq(feedbackPosts.workspaceId, ctx.workspaceId)
-      )
+        eq(feedbackPosts.workspaceId, ctx.workspaceId),
+      ),
     );
 }
 
 export async function updatePostStatus(
   ctx: WorkspaceContext,
   postId: string,
-  status: FeedbackStatus
+  status: FeedbackStatus,
 ) {
   assertCan(ctx.role, "feedback:moderate");
   const nextStatus = parseInput(statusSchema, status);
@@ -197,8 +201,8 @@ export async function updatePostStatus(
     .where(
       and(
         eq(feedbackPosts.id, post.id),
-        eq(feedbackPosts.workspaceId, ctx.workspaceId)
-      )
+        eq(feedbackPosts.workspaceId, ctx.workspaceId),
+      ),
     );
 }
 
@@ -215,8 +219,8 @@ export async function deletePost(ctx: WorkspaceContext, postId: string) {
     .where(
       and(
         eq(feedbackPosts.id, post.id),
-        eq(feedbackPosts.workspaceId, ctx.workspaceId)
-      )
+        eq(feedbackPosts.workspaceId, ctx.workspaceId),
+      ),
     );
 }
 
@@ -227,7 +231,7 @@ export async function deletePost(ctx: WorkspaceContext, postId: string) {
 export async function setVote(
   ctx: WorkspaceContext,
   postId: string,
-  voted: boolean
+  voted: boolean,
 ) {
   assertCan(ctx.role, "feedback:vote");
   const post = await findPost(ctx, postId);
@@ -257,8 +261,8 @@ export async function setVote(
           .where(
             and(
               eq(feedbackPosts.id, post.id),
-              eq(feedbackPosts.workspaceId, ctx.workspaceId)
-            )
+              eq(feedbackPosts.workspaceId, ctx.workspaceId),
+            ),
           );
       }
     } else {
@@ -268,8 +272,8 @@ export async function setVote(
           and(
             eq(feedbackVotes.postId, post.id),
             eq(feedbackVotes.userId, ctx.userId),
-            eq(feedbackVotes.workspaceId, ctx.workspaceId)
-          )
+            eq(feedbackVotes.workspaceId, ctx.workspaceId),
+          ),
         )
         .returning({ postId: feedbackVotes.postId });
 
@@ -280,8 +284,8 @@ export async function setVote(
           .where(
             and(
               eq(feedbackPosts.id, post.id),
-              eq(feedbackPosts.workspaceId, ctx.workspaceId)
-            )
+              eq(feedbackPosts.workspaceId, ctx.workspaceId),
+            ),
           );
       }
     }
@@ -313,8 +317,8 @@ export async function listComments(ctx: WorkspaceContext, postId: string) {
     .where(
       and(
         eq(feedbackComments.postId, post.id),
-        eq(feedbackComments.workspaceId, ctx.workspaceId)
-      )
+        eq(feedbackComments.workspaceId, ctx.workspaceId),
+      ),
     )
     .orderBy(asc(feedbackComments.createdAt));
 }
@@ -322,7 +326,7 @@ export async function listComments(ctx: WorkspaceContext, postId: string) {
 export async function createComment(
   ctx: WorkspaceContext,
   postId: string,
-  input: { body: string }
+  input: { body: string },
 ) {
   assertCan(ctx.role, "feedback:comment");
   const data = parseInput(commentInputSchema, input);
@@ -350,8 +354,8 @@ export async function deleteComment(ctx: WorkspaceContext, commentId: string) {
     .where(
       and(
         eq(feedbackComments.id, commentId),
-        eq(feedbackComments.workspaceId, ctx.workspaceId)
-      )
+        eq(feedbackComments.workspaceId, ctx.workspaceId),
+      ),
     )
     .limit(1);
 
@@ -366,7 +370,7 @@ export async function deleteComment(ctx: WorkspaceContext, commentId: string) {
     .where(
       and(
         eq(feedbackComments.id, comment.id),
-        eq(feedbackComments.workspaceId, ctx.workspaceId)
-      )
+        eq(feedbackComments.workspaceId, ctx.workspaceId),
+      ),
     );
 }

@@ -43,6 +43,13 @@
       "when": 1796334860783,
       "tag": "0005_swift_photon",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796336938053,
+      "tag": "0006_panoramic_rocket_racer",
+      "breakpoints": true
     }
   ]
 }
