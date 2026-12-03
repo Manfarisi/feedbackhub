@@ -9,7 +9,8 @@ export type Permission =
   | "feedback:create"
   | "feedback:vote"
   | "feedback:comment"
-  | "feedback:moderate";
+  | "feedback:moderate"
+  | "changelog:manage";
 
 const feedbackBasics: readonly Permission[] = [
   "feedback:create",
@@ -25,6 +26,7 @@ const rolePermissions: Record<WorkspaceRole, readonly Permission[]> = {
     "workspace:update",
     ...feedbackBasics,
     "feedback:moderate",
+    "changelog:manage",
   ],
   admin: [
     "members:invite",
@@ -32,6 +34,7 @@ const rolePermissions: Record<WorkspaceRole, readonly Permission[]> = {
     "workspace:update",
     ...feedbackBasics,
     "feedback:moderate",
+    "changelog:manage",
   ],
   member: [...feedbackBasics],
 };

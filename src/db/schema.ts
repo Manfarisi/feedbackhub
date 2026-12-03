@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -29,6 +30,8 @@ export const workspaces = pgTable("workspaces", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
+  // Halaman publik (roadmap + changelog). Default PRIVAT.
+  isPublic: boolean("is_public").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -104,6 +107,8 @@ export const feedbackPosts = pgTable(
     title: text("title").notNull(),
     body: text("body").notNull().default(""),
     status: feedbackStatus("status").notNull().default("open"),
+    // Moderator bisa menyembunyikan post dari roadmap publik
+    hiddenFromRoadmap: boolean("hidden_from_roadmap").notNull().default(false),
     // Denormalisasi: dipakai untuk sorting cepat. Selalu diubah dalam transaksi
     // yang sama dengan penambahan/penghapusan baris di feedback_votes.
     voteCount: integer("vote_count").notNull().default(0),
@@ -167,4 +172,35 @@ export const feedbackComments = pgTable(
       .defaultNow(),
   },
   (t) => [index("feedback_comments_post_idx").on(t.postId, t.createdAt)]
+);
+
+// ---------- Changelog ----------
+
+export const changelogEntries = pgTable(
+  "changelog_entries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    authorId: text("author_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    // NULL = draft (tidak pernah tampil publik)
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("changelog_workspace_published_idx").on(
+      t.workspaceId,
+      t.publishedAt
+    ),
+  ]
 );
