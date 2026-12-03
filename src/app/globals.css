@@ -1,26 +1,40 @@
 @import "tailwindcss";
-
+/* ===== FeedbackHub brand: Navy #0F1B3D · White #FFFFFF · Hot Pink #FE3D8B ===== */
 :root {
+  color-scheme: light;
+  --radius: 0.75rem;
+
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f1b3d;
+
+  --card: #ffffff;
+  --card-foreground: #0f1b3d;
+  --popover: #ffffff;
+  --popover-foreground: #0f1b3d;
+
+  --primary: #fe3d8b;
+  --primary-foreground: #0f1b3d;
+
+  --secondary: #eef1f8;
+  --secondary-foreground: #0f1b3d;
+
+  --muted: #f4f6fb;
+  --muted-foreground: #5b6785;
+
+  --accent: #ffe6f0;
+  --accent-foreground: #0f1b3d;
+
+  --destructive: #c81e1e;
+
+  --border: #e3e7f1;
+  --input: #d5dbea;
+  --ring: #fe3d8b;
+
+  --brand-navy: #0f1b3d;
+  --brand-pink: #fe3d8b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-pink: var(--brand-pink);
 }

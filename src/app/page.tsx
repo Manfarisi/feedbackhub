@@ -1,69 +1,88 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Inbox, ListChecks, ThumbsUp } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { Logo } from "@/components/ui/brand/logo";
 
-export default function Home() {
+const features = [
+  {
+    icon: Inbox,
+    title: "Collect feedback",
+    text: "One place for every idea and request, so nothing gets lost in email or chat.",
+  },
+  {
+    icon: ThumbsUp,
+    title: "Let users vote",
+    text: "See what your customers care about most, backed by real votes instead of guesses.",
+  },
+  {
+    icon: ListChecks,
+    title: "Share your roadmap",
+    text: "Keep everyone in the loop with a public roadmap and changelog.",
+  },
+];
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <div className="min-h-screen">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <Logo />
+        <nav className="flex items-center gap-2">
+          <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
+            Log in
+          </Link>
+          <Link href="/register" className={buttonVariants()}>
+            Get started
+          </Link>
+        </nav>
+      </header>
+
+      <main>
+        <section className="mx-auto max-w-6xl px-6 py-20 text-center md:py-28">
+          <span className="inline-block rounded-full bg-accent px-3 py-1 text-sm font-medium">
+            Feedback · Roadmap · Changelog
+          </span>
+          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-bold tracking-tight md:text-6xl">
+            Build what your customers{" "}
+            <span className="text-brand-pink">actually want</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
+            Collect feedback, prioritize with votes, and keep your users updated
+            with a public roadmap.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          <div className="mt-8 flex items-center justify-center gap-3">
+            <Link
+              href="/register"
+              className={buttonVariants({ size: "lg" })}
+            >
+              Start for free
+            </Link>
+            <Link
+              href="/login"
+              className={buttonVariants({ size: "lg", variant: "outline" })}
+            >
+              Log in
+            </Link>
+          </div>
+        </section>
+
+        <section className="bg-brand-navy py-20 text-white">
+          <div className="mx-auto grid max-w-6xl gap-8 px-6 md:grid-cols-3">
+            {features.map((f) => (
+              <div key={f.title} className="space-y-3">
+                <span className="flex size-10 items-center justify-center rounded-lg bg-brand-pink text-brand-navy">
+                  <f.icon className="size-5" aria-hidden />
+                </span>
+                <h2 className="text-xl font-semibold">{f.title}</h2>
+                <p className="text-white/70">{f.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
+
+      <footer className="mx-auto max-w-6xl px-6 py-8 text-sm text-muted-foreground">
+        &copy; 2026 FeedbackHub
+      </footer>
     </div>
   );
 }

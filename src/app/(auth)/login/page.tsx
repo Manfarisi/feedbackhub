@@ -4,11 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { AuthHeading } from "@/features/auth/auth-heading";
+import { FormError } from "@/features/auth/form-error";
 import { authClient } from "@/lib/auth-client";
 
 const loginSchema = z.object({
-  email: z.email("Email tidak valid"),
-  password: z.string().min(1, "Password wajib diisi"),
+  email: z.email("Enter a valid email address"),
+  password: z.string().min(1, "Password is required"),
 });
 
 export default function LoginPage() {
@@ -41,10 +46,10 @@ export default function LoginPage() {
     if (error) {
       if (error.status === 403) {
         setError(
-          "Email belum diverifikasi. Kami kirim ulang link verifikasi ke email kamu."
+          "Your email isn't verified yet. We've sent you a new verification link."
         );
       } else {
-        setError("Email atau password salah");
+        setError("Incorrect email or password");
       }
       return;
     }
@@ -54,47 +59,51 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 p-6">
-      <h1 className="text-2xl font-semibold">Masuk</h1>
+    <>
+      <AuthHeading
+        title="Welcome back"
+        description="Log in to your FeedbackHub account."
+      />
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-3">
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          autoComplete="email"
-          className="rounded border p-2"
-        />
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          autoComplete="current-password"
-          className="rounded border p-2"
-        />
+      <form onSubmit={onSubmit} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" name="email" type="email" autoComplete="email" />
+        </div>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="password">Password</Label>
+            <Link
+              href="/forgot-password"
+              className="text-sm text-muted-foreground underline underline-offset-4 hover:text-brand-pink"
+            >
+              Forgot password?
+            </Link>
+          </div>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+          />
+        </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        <FormError message={error} />
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded bg-black p-2 text-white disabled:opacity-50"
-        >
-          {loading ? "Memproses..." : "Masuk"}
-        </button>
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? "Logging in..." : "Log in"}
+        </Button>
       </form>
 
-      <div className="flex justify-between text-sm">
-        <Link href="/forgot-password" className="underline">
-          Lupa password?
+      <p className="text-sm text-muted-foreground">
+        Don&apos;t have an account?{" "}
+        <Link
+          href="/register"
+          className="font-medium text-foreground underline underline-offset-4 hover:text-brand-pink"
+        >
+          Sign up
         </Link>
-        <span>
-          Belum punya akun?{" "}
-          <Link href="/register" className="underline">
-            Daftar
-          </Link>
-        </span>
-      </div>
-    </main>
+      </p>
+    </>
   );
 }

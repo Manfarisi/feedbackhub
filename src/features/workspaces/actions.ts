@@ -9,8 +9,8 @@ const createSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "Nama workspace minimal 2 karakter")
-    .max(60, "Nama workspace maksimal 60 karakter"),
+    .min(2, "Workspace name must be at least 2 characters")
+    .max(60, "Workspace name must be at most 60 characters"),
 });
 
 export async function createWorkspaceAction(

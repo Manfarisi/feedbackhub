@@ -3,12 +3,20 @@
 import { useState } from "react";
 import Link from "next/link";
 import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { AuthHeading } from "@/features/auth/auth-heading";
+import { FormError } from "@/features/auth/form-error";
 import { authClient } from "@/lib/auth-client";
 
 const registerSchema = z.object({
-  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(80),
-  email: z.email("Email tidak valid"),
-  password: z.string().min(8, "Password minimal 8 karakter").max(128),
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+  email: z.email("Enter a valid email address"),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(128),
 });
 
 export default function RegisterPage() {
@@ -40,7 +48,7 @@ export default function RegisterPage() {
     setLoading(false);
 
     if (error) {
-      setError(error.message ?? "Gagal mendaftar");
+      setError(error.message ?? "Could not create your account");
       return;
     }
     setSent(true);
@@ -48,59 +56,56 @@ export default function RegisterPage() {
 
   if (sent) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-3 p-6">
-        <h1 className="text-2xl font-semibold">Cek email kamu</h1>
-        <p className="text-sm text-neutral-600">
-          Kami sudah mengirim link verifikasi. Klik link tersebut untuk
-          mengaktifkan akun.
-        </p>
-      </main>
+      <AuthHeading
+        title="Check your email"
+        description="We sent you a verification link. Click it to activate your account."
+      />
     );
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 p-6">
-      <h1 className="text-2xl font-semibold">Buat akun</h1>
+    <>
+      <AuthHeading
+        title="Create your account"
+        description="Start collecting feedback in minutes."
+      />
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-3">
-        <input
-          name="name"
-          placeholder="Nama"
-          autoComplete="name"
-          className="rounded border p-2"
-        />
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          autoComplete="email"
-          className="rounded border p-2"
-        />
-        <input
-          name="password"
-          type="password"
-          placeholder="Password (min. 8 karakter)"
-          autoComplete="new-password"
-          className="rounded border p-2"
-        />
+      <form onSubmit={onSubmit} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="name">Name</Label>
+          <Input id="name" name="name" autoComplete="name" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" name="email" type="email" autoComplete="email" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+          />
+        </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        <FormError message={error} />
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded bg-black p-2 text-white disabled:opacity-50"
-        >
-          {loading ? "Memproses..." : "Daftar"}
-        </button>
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? "Creating account..." : "Create account"}
+        </Button>
       </form>
 
-      <p className="text-sm">
-        Sudah punya akun?{" "}
-        <Link href="/login" className="underline">
-          Masuk
+      <p className="text-sm text-muted-foreground">
+        Already have an account?{" "}
+        <Link
+          href="/login"
+          className="font-medium text-foreground underline underline-offset-4 hover:text-brand-pink"
+        >
+          Log in
         </Link>
       </p>
-    </main>
+    </>
   );
 }

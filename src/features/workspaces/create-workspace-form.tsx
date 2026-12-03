@@ -1,6 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { FormError } from "@/features/auth/form-error";
 import { createWorkspaceAction } from "./actions";
 
 export function CreateWorkspaceForm() {
@@ -10,22 +14,17 @@ export function CreateWorkspaceForm() {
   );
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
-      <input
-        name="name"
-        placeholder="Nama workspace (mis. Acme Inc)"
-        className="rounded border p-2"
-      />
+    <form action={formAction} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="name">Workspace name</Label>
+        <Input id="name" name="name" placeholder="e.g. Acme Inc" />
+      </div>
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+      <FormError message={state.error} />
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-black p-2 text-white disabled:opacity-50"
-      >
-        {pending ? "Membuat..." : "Buat workspace"}
-      </button>
+      <Button type="submit" className="w-full" disabled={pending}>
+        {pending ? "Creating..." : "Create workspace"}
+      </Button>
     </form>
   );
 }

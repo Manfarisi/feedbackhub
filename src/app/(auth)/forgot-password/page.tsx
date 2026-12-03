@@ -3,10 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { AuthHeading } from "@/features/auth/auth-heading";
+import { FormError } from "@/features/auth/form-error";
 import { authClient } from "@/lib/auth-client";
 
 const forgotSchema = z.object({
-  email: z.email("Email tidak valid"),
+  email: z.email("Enter a valid email address"),
 });
 
 export default function ForgotPasswordPage() {
@@ -34,7 +39,7 @@ export default function ForgotPasswordPage() {
     setLoading(false);
 
     if (error) {
-      setError("Terjadi kesalahan. Coba lagi sebentar.");
+      setError("Something went wrong. Please try again in a moment.");
       return;
     }
     setSent(true);
@@ -42,49 +47,47 @@ export default function ForgotPasswordPage() {
 
   if (sent) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-3 p-6">
-        <h1 className="text-2xl font-semibold">Cek email kamu</h1>
-        <p className="text-sm text-neutral-600">
-          Kalau email tersebut terdaftar, kami sudah mengirim link untuk mereset
-          password.
-        </p>
-        <Link href="/login" className="text-sm underline">
-          Kembali ke halaman masuk
+      <>
+        <AuthHeading
+          title="Check your email"
+          description="If an account exists for that email, we've sent a link to reset your password."
+        />
+        <Link
+          href="/login"
+          className="text-sm font-medium underline underline-offset-4 hover:text-brand-pink"
+        >
+          Back to log in
         </Link>
-      </main>
+      </>
     );
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 p-6">
-      <h1 className="text-2xl font-semibold">Lupa password</h1>
-      <p className="text-sm text-neutral-600">
-        Masukkan email akun kamu, nanti kami kirim link untuk reset password.
-      </p>
+    <>
+      <AuthHeading
+        title="Forgot your password?"
+        description="Enter your email and we'll send you a reset link."
+      />
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-3">
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          autoComplete="email"
-          className="rounded border p-2"
-        />
+      <form onSubmit={onSubmit} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" name="email" type="email" autoComplete="email" />
+        </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        <FormError message={error} />
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded bg-black p-2 text-white disabled:opacity-50"
-        >
-          {loading ? "Memproses..." : "Kirim link reset"}
-        </button>
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? "Sending..." : "Send reset link"}
+        </Button>
       </form>
 
-      <Link href="/login" className="text-sm underline">
-        Kembali ke halaman masuk
+      <Link
+        href="/login"
+        className="text-sm text-muted-foreground underline underline-offset-4 hover:text-brand-pink"
+      >
+        Back to log in
       </Link>
-    </main>
+    </>
   );
 }

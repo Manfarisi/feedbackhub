@@ -4,15 +4,23 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { AuthHeading } from "./auth-heading";
+import { FormError } from "./form-error";
 
 const resetSchema = z
   .object({
-    password: z.string().min(8, "Password minimal 8 karakter").max(128),
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters")
+      .max(128),
     confirm: z.string(),
   })
   .refine((v) => v.password === v.confirm, {
-    message: "Konfirmasi password tidak sama",
+    message: "Passwords do not match",
     path: ["confirm"],
   });
 
@@ -27,15 +35,18 @@ export function ResetPasswordForm() {
 
   if (!token || linkError) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-3 p-6">
-        <h1 className="text-2xl font-semibold">Link tidak valid</h1>
-        <p className="text-sm text-neutral-600">
-          Link reset password ini tidak valid atau sudah kedaluwarsa.
-        </p>
-        <Link href="/forgot-password" className="text-sm underline">
-          Minta link baru
+      <>
+        <AuthHeading
+          title="Invalid link"
+          description="This password reset link is invalid or has expired."
+        />
+        <Link
+          href="/forgot-password"
+          className="text-sm font-medium underline underline-offset-4 hover:text-brand-pink"
+        >
+          Request a new link
         </Link>
-      </main>
+      </>
     );
   }
 
@@ -62,7 +73,7 @@ export function ResetPasswordForm() {
     setLoading(false);
 
     if (error) {
-      setError("Link tidak valid atau sudah kedaluwarsa. Minta link baru.");
+      setError("This link is invalid or has expired. Please request a new one.");
       return;
     }
 
@@ -70,35 +81,39 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 p-6">
-      <h1 className="text-2xl font-semibold">Buat password baru</h1>
+    <>
+      <AuthHeading
+        title="Set a new password"
+        description="Choose a strong password you haven't used before."
+      />
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-3">
-        <input
-          name="password"
-          type="password"
-          placeholder="Password baru (min. 8 karakter)"
-          autoComplete="new-password"
-          className="rounded border p-2"
-        />
-        <input
-          name="confirm"
-          type="password"
-          placeholder="Ulangi password baru"
-          autoComplete="new-password"
-          className="rounded border p-2"
-        />
+      <form onSubmit={onSubmit} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="password">New password</Label>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirm">Confirm new password</Label>
+          <Input
+            id="confirm"
+            name="confirm"
+            type="password"
+            autoComplete="new-password"
+          />
+        </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        <FormError message={error} />
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded bg-black p-2 text-white disabled:opacity-50"
-        >
-          {loading ? "Memproses..." : "Simpan password"}
-        </button>
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? "Saving..." : "Save password"}
+        </Button>
       </form>
-    </main>
+    </>
   );
 }
