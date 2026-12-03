@@ -4,7 +4,12 @@ import { cn } from "cn";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function WorkspaceNav({ slug }: { slug: string }) {
+type WorkspaceNavProps = {
+  slug: string;
+  canManage: boolean;
+};
+
+export function WorkspaceNav({ slug, canManage }: WorkspaceNavProps) {
   const pathname = usePathname();
   const base = `/w/${slug}`;
 
@@ -15,10 +20,25 @@ export function WorkspaceNav({ slug }: { slug: string }) {
       active: pathname === base || pathname.startsWith(`${base}/posts`),
     },
     {
+      href: `${base}/changelog`,
+      label: "Changelog",
+      active: pathname.startsWith(`${base}/changelog`),
+    },
+    {
       href: `${base}/members`,
       label: "Members",
       active: pathname.startsWith(`${base}/members`),
     },
+    // Settings hanya untuk owner dan admin
+    ...(canManage
+      ? [
+          {
+            href: `${base}/settings`,
+            label: "Settings",
+            active: pathname.startsWith(`${base}/settings`),
+          },
+        ]
+      : []),
   ];
 
   return (

@@ -7,12 +7,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CommentDeleteButton } from "@/features/feedback/comment-delete-button";
 import { CommentForm } from "@/features/feedback/comment-form";
 import { PostActions } from "@/features/feedback/post-actions";
+import { RoadmapVisibilityToggle } from "@/features/feedback/roadmap-visibility-toggle";
 import { StatusBadge } from "@/features/feedback/status-badge";
 import { StatusSelect } from "@/features/feedback/status-select";
 import { VoteButton } from "@/features/feedback/vote-button";
 import { AppError } from "@/server/error";
 import { getPost, listComments } from "@/server/feedback";
 import { can, canModifyContent } from "@/server/permissions";
+import { getPostRoadmapHidden } from "@/server/roadmap";
 import { requireUser } from "@/server/session";
 import { requireWorkspace } from "@/server/tenant";
 
@@ -43,6 +45,9 @@ async function PostContent({ params }: Props) {
   const isAuthor = post.authorId === ctx.userId;
   const canModify = canModifyContent(ctx.role, isAuthor);
   const canModerate = can(ctx.role, "feedback:moderate");
+  const hiddenFromRoadmap = canModerate
+    ? await getPostRoadmapHidden(ctx, postId)
+    : false;
 
   return (
     <WorkspaceShell ctx={ctx} userEmail={user.email}>
@@ -93,6 +98,13 @@ async function PostContent({ params }: Props) {
                     slug={ctx.workspaceSlug}
                     postId={post.id}
                     status={post.status}
+                  />
+                )}
+                {canModerate && (
+                  <RoadmapVisibilityToggle
+                    slug={ctx.workspaceSlug}
+                    postId={post.id}
+                    hidden={hiddenFromRoadmap}
                   />
                 )}
                 {canModify && (

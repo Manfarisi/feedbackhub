@@ -1,8 +1,9 @@
 import { ChevronRight } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { Badge } from "@/components/ui/badge";
+import { WorkspaceNav } from "@/components/workspace-nav";
+import { can } from "@/server/permissions";
 import type { WorkspaceContext } from "@/server/tenant";
-import { WorkspaceNav } from "./workspace-nav";
 
 type WorkspaceShellProps = {
   ctx: WorkspaceContext;
@@ -24,7 +25,10 @@ export function WorkspaceShell({
           {ctx.role}
         </Badge>
       </AppHeader>
-      <WorkspaceNav slug={ctx.workspaceSlug} />
+      <WorkspaceNav
+        slug={ctx.workspaceSlug}
+        canManage={can(ctx.role, "workspace:update")}
+      />
       <main className="mx-auto max-w-5xl space-y-8 px-6 py-10">{children}</main>
     </div>
   );
