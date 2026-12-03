@@ -12,7 +12,7 @@
     "db:studio": "drizzle-kit studio",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:migrate:test": "dotenv -e .env.test -- drizzle-kit migrate"
+    "db:migrate:test": "drizzle-kit migrate --config=drizzle.test.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -39,7 +39,6 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "dotenv-cli": "^11.1.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
