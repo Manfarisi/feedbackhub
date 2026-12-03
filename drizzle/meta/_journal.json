@@ -8,6 +8,20 @@
       "when": 1796253913530,
       "tag": "0000_sleepy_kylun",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796255336902,
+      "tag": "0001_stiff_ego",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796257932506,
+      "tag": "0002_careful_shockwave",
+      "breakpoints": true
     }
   ]
 }

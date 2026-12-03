@@ -1,7 +1,8 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import * as schema from "./schema";
 import { env } from "@/env";
+import * as schema from "./schema";
+
 // Di mode dev, Next.js me-reload modul berkali-kali (HMR).
 // Simpan pool di globalThis supaya koneksi tidak menumpuk.
 const globalForDb = globalThis as unknown as { pool?: Pool };
@@ -13,4 +14,5 @@ if (env.NODE_ENV !== "production") {
   globalForDb.pool = pool;
 }
 
+export { pool };
 export const db = drizzle(pool, { schema });
